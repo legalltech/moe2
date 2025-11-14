@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learnify | لوحة تحكم الطالب - الأجندة الذكية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* (نفس كود الـ CSS السابق، بدون تغيير) */
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;800;900&display=swap');
+        
+        :root {
+            --color-primary-blue: #648DCB; 
+            --color-secondary-lavender: #bda5da; 
+            --color-accent-yellow: #FBEB78; 
+            --color-accent-green: #B9E185; 
+            --color-accent-orange: #F59E0B;
+            --color-bg-light: #F8F9FA; 
+            --color-dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--color-bg-light);
+            direction: rtl;
+            color: var(--color-dark-text);
+        }
+
+        .shadow-custom { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05); }
+        .shadow-interactive { box-shadow: 0 4px 15px rgba(189, 165, 218, 0.3); } 
+        .bg-lavender { background-color: var(--color-secondary-lavender); }
+        .bg-blue-primary { background-color: var(--color-primary-blue); }
+        .text-blue-primary { color: var(--color-primary-blue); }
+        
+        .text-yellow-accent { color: #cda400; } 
+        .text-green-accent { color: #5a8e10; } 
+        .text-orange-accent { color: var(--color-accent-orange); } 
+
+        @keyframes shimmer { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
+        .shimmer-icon { animation: shimmer 2.5s infinite ease-in-out; }
+        
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .mobile-nav-bar { box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08); }
+
+        @keyframes progress-load { from { width: 0%; } }
+        .progress-bar-animated { animation: progress-load 1.5s ease-out forwards; }
+
+        .notification-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; background-color: #e74c3c; border-radius: 50%; border: 2px solid white; }
+
+        .card-hover { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08); }
+
+        /* ستايل لبطاقة الأولويات الجديدة */
+        .priority-card {
+            background: linear-gradient(135deg, var(--color-primary-blue) 0%, #4a6a9b 100%);
+        }
+        .priority-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .priority-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- الشريط الجانبي (بدون تغيير) --><aside class>
+            <div class="w-full lg:w-20 bg-white shadow-custom flex flex-row lg:flex-col justify-between items-center fixed bottom-0 lg:static z-20 h-16 lg:h-auto mobile-nav-bar">
+                <!-- (نفس كود الشريط الجانبي) --><div class="hidden lg:flex justify-center p-4 pt-6">
+                    <a href="#" class="flex flex-col items-center">
+                        <i class="fas fa-graduation-cap text-3xl text-blue-primary"></i>
+                        <span class="text-xs font-bold mt-1 text-gray-700">Learnify</span>
+                    </a>
+                </div>
+                <nav class="flex lg:flex-col justify-around lg:space-y-4 w-full lg:w-auto p-2 lg:p-0">
+                    <a href="#" title="الرئيسية" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-blue-primary bg-blue-50/50 lg:border-r-4 border-blue-primary transition duration-150">
+                        <i class="fas fa-home text-2xl lg:text-xl"></i>
+                    </a>
+                    <a href="#" title="الكويزات" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-gray-500 hover:text-blue-primary transition duration-150"><i class="fas fa-puzzle-piece text-2xl lg:text-xl"></i></a>
+                    <a href="#" title="الدروس" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-gray-500 hover:text-blue-primary transition duration-150"><i class="fas fa-book-open text-2xl lg:text-xl"></i></a>
+                    <a href="#" title="المساعد" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-gray-500 hover:text-blue-primary transition duration-150"><i class="fas fa-robot text-2xl lg:text-xl"></i></a>
+                </nav>
+                <div class="hidden lg:block p-4">
+                    <button title="اذهب إلى مدرستي" class="w-12 h-12 bg-accent-green text-white rounded-full hover:bg-green-600 transition duration-150 shadow-md flex items-center justify-center">
+                        <i class="fas fa-school text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- منطقة المحتوى الرئيسية --><main class="flex-1 p-5 lg:p-8 pb-20 lg:pb-8">
+            
+            <!-- 1. رأس الصفحة المطور (Header) (تمت إضافة زر "جلسة تركيز") --><header class="mb-8">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-gray-800">مرحباً بعودتك، أحمد!</h1>
+                        <p class="text-gray-500 mt-1">ها هي أولوياتك لليوم. لنبدأ!</p>
+                    </div>
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <!-- *** زر جلسة التركيز (جديد) *** -->
+                        <button class="flex-shrink-0 py-2.5 px-4 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition duration-150 shadow-md font-semibold text-sm">
+                            <i class="fas fa-stopwatch ml-2"></i> بدء جلسة تركيز
+                        </button>
+                        
+                        <div class="relative flex-1 md:flex-auto">
+                            <input type="search" placeholder="ابحث عن درس، كويز..." class="w-full py-2.5 px-4 pr-10 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-primary transition duration-200 text-sm">
+                            <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        
+                        <button class="relative flex-shrink-0 w-11 h-11 flex items-center justify-center bg-white text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150 border border-gray-200" title="التنبيهات">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-dot"></span>
+                        </button>
+                        <img src="https://placehold.co/44x44/bda5da/FFFFFF?text=AM" alt="Profile" class="w-11 h-11 rounded-xl border-2 border-accent-green">
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. الشبكة الرئيسية (Grid) - إعادة تصميم شاملة --><div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- ==== 2.1. *** بطاقة الأولويات الذكية (جديدة كلياً) *** ==== -->
+                <!-- هذه هي الميزة الجديدة التي تركز على الكفاءة -->
+                <div class="lg:col-span-1 bg-blue-primary p-6 rounded-3xl shadow-custom card-hover priority-card">
+                    <h3 class="text-2xl font-extrabold mb-5 text-white">أولوياتك لليوم</h3>
+                    <div class="space-y-3">
+                        
+                        <!-- الأولوية 1: الأهم (مستعجل) -->
+                        <div class="flex items-center justify-between p-4 rounded-xl priority-item transition duration-150">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 flex-shrink-0 bg-accent-yellow text-gray-800 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-star text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-white">التركيز الأهم</h4>
+                                    <p class="text-sm text-gray-200">كويز الوحدة 3: الفضاء</p>
+                                </div>
+                            </div>
+                            <button class="py-2 px-3 text-sm bg-white text-blue-primary rounded-lg hover:bg-gray-200 font-semibold">
+                                ابدأ
+                            </button>
+                        </div>
+                        
+                        <!-- الأولوية 2: تطوير (نمط ضعيف) -->
+                        <div class="flex items-center justify-between p-4 rounded-xl priority-item transition duration-150">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 flex-shrink-0 bg-green-500 text-white rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-lightbulb text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-white">تطوير مهارة (حركي)</h4>
+                                    <p class="text-sm text-gray-200">تجربة معمل الكيمياء</p>
+                                </div>
+                            </div>
+                            <button class="py-2 px-3 text-sm bg-white text-blue-primary rounded-lg hover:bg-gray-200 font-semibold">
+                                جرب
+                            </button>
+                        </div>
+
+                        <!-- الأولوية 3: متابعة (الدرس الحالي) -->
+                        <div class="flex items-center justify-between p-4 rounded-xl priority-item transition duration-150">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 flex-shrink-0 bg-gray-300 text-gray-700 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-play text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-extrabold text-white">متابعة الدرس</h4>
+                                    <p class="text-sm text-gray-200">مقدمة في المعادلات</p>
+                                </div>
+                            </div>
+                            <button class="py-2 px-3 text-sm bg-white text-blue-primary rounded-lg hover:bg-gray-200 font-semibold">
+                                أكمل
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ==== 2.2. بطاقة "متابعة التعلم" (مُحسَّنة) ==== -->
+                <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">متابعة التعلم</h3>
+                    <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-primary-blue">
+                            <i class="fas fa-book-open ml-1"></i> الوحدة 2: الجبر
+                        </span>
+                        <h4 class="font-extrabold text-lg text-gray-800 my-2">مقدمة في المعادلات الخطية</h4>
+                        <p class="text-sm text-gray-500 mb-3">
+                            <!-- *** تحسين: إظهار الخطوة التالية *** -->
+                            <span class="font-semibold text-gray-700">الدرس التالي:</span> حل المعادلات بمتغير واحد
+                        </p>
+                        
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-2">
+                            <div class="bg-gradient-to-r from-blue-primary to-accent-green h-2.5 rounded-full progress-bar-animated" style="width: 60%"></div>
+                        </div>
+                        <span class="text-xs font-semibold text-gray-500">60% مكتمل (3 من 5)</span>
+                        
+                        <button class="mt-4 w-full py-2.5 bg-blue-primary text-white rounded-xl font-semibold hover:bg-blue-700 transition duration-150 shadow-md">
+                            أكمل الدرس <i class="fas fa-arrow-left mr-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==== 2.3. المهام والاختبارات القادمة (مُحسَّن) ==== -->
+                <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                    <h3 class="text-xl font-bold mb-5 text-gray-800">المهام والاختبارات القادمة</h3>
+                    <div classs="space-y-4">
+                        <!-- اختبار 1 -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 mb-3">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 flex-shrink-0 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-clipboard-list text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800">كويز الوحدة 3: الفضاء</h4>
+                                    <!-- *** تحسين: إضافة عداد زمني *** -->
+                                    <p class="text-sm text-red-600 font-semibold">مستحق: بعد يومين</p>
+                                </div>
+                            </div>
+                            <button class="py-2 px-4 text-sm bg-accent-yellow text-gray-800 rounded-lg hover:bg-yellow-300">
+                                مراجعة
+                            </button>
+                        </div>
+                        <!-- واجب 2 -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 flex-shrink-0 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mr-4">
+                                    <i class="fas fa-calendar-check text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800">تسليم واجب الفيزياء</h4>
+                                    <!-- *** تحسين: إضافة عداد زمني *** -->
+                                    <p class="text-sm text-gray-500">مستحق: بعد 4 أيام</p>
+                                </div>
+                            </div>
+                            <button class="py-2 px-4 text-sm bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">
+                                عرض
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==== 2.4. البطاقة الذكية الشاملة (نفس الكود، ترتيب جديد) ==== -->
+                <div class="lg:col-span-2 bg-lavender p-6 md:p-8 rounded-3xl shadow-interactive card-hover">
+                    
+                    <h2 class="text-3xl font-bold text-gray-800 mb-5">مركز تحليل الأنماط</h2>
+
+                    <!-- حاوية البطاقة الداخلية (عمودين) -->
+                    <div class="flex flex-col lg:flex-row items-start">
+                        
+                        <!-- ==== العمود الأيمن: التحليل والتحكم ==== -->
+                        <div class="w-full lg:w-1/3 flex flex-col items-center mb-6 lg:mb-0 lg:border-l lg:border-white/30 lg:pl-6">
+                            <!-- الرسم البياني (4 أنماط) -->
+                            <h3 class="text-lg font-extrabold text-white mb-3 bg-blue-primary py-1 px-4 rounded-full shadow-md">
+                                السائد: بصري (40%)
+                            </h3>
+                            <div class="chart-container mb-4">
+                                <canvas id="learningStyleChart"></canvas>
+                            </div>
+                            
+                            <!-- التحكم بالمسار -->
+                            <label class="relative inline-flex items-center cursor-pointer mb-2">
+                              <input type="checkbox" value="" class="sr-only peer" id="personalizationToggle" checked>
+                              <div class="w-14 h-7 bg-gray-300 rounded-full peer peer-focus:ring-2 peer-focus:ring-blue-300 peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:right-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-primary"></div>
+                              <span class="mr-3 text-sm font-bold text-gray-800" id="toggleLabel">الوضع المخصص</span>
+                            </label>
+                            <p class="text-gray-700 leading-relaxed text-xs text-center" id="toggleDescription">
+                                (مفعّل) لترتيب الدروس حسب نمطك. أطفئه لوضع الاستكشاف.
+                            </p>
+                        </div>
+                        
+                        <!-- ==== العمود الأيسر: خطة تطوير الأنماط (جديد) ==== -->
+                        <div class="w-full lg:w-2/3 lg:pr-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">خطة تطوير الأنماط</h3>
+                            <div class="space-y-3">
+                                
+                                <!-- 1. النمط البصري (Visual) -->
+                                <div class="bg-white/50 p-3 rounded-xl border border-white/30">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-extrabold text-base text-gray-800">
+                                            <i class="fas fa-eye text-blue-primary ml-2"></i> بصري: <span class="text-blue-primary">40%</span>
+                                        </h4>
+                                        <button class="text-xs py-1 px-3 bg-blue-primary text-white rounded-full hover:bg-blue-700">اذهب للدروس</button>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mt-1 pr-6">استخدم الخرائط الذهنية والرسوم البيانية لربط الأفكار.</p>
+                                </div>
+                                
+                                <!-- 2. النمط القرائي/الكتابي (Read/Write) -->
+                                <div class="bg-white/50 p-3 rounded-xl border border-white/30">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-extrabold text-base text-gray-800">
+                                            <i class="fas fa-pencil-alt text-orange-accent ml-2"></i> قرائي/كتابي: <span class="text-orange-accent">30%</span>
+                                        </h4>
+                                        <button class="text-xs py-1 px-3 bg-orange-500 text-white rounded-full hover:bg-orange-600">ابدأ تمرين</button>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mt-1 pr-6">أنت قوي في القراءة. جرّب تلخيص درس اليوم في 3 نقاط.</p>
+                                </div>
+
+                                <!-- 3. النمط السمعي (Auditory) -->
+                                <div class="bg-white/50 p-3 rounded-xl border border-white/30">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-extrabold text-base text-gray-800">
+                                            <i class="fas fa-headphones-alt text-yellow-accent ml-2"></i> سمعي: <span class="text-yellow-accent">20%</span>
+                                        </h4>
+                                        <button class="text-xs py-1 px-3 bg-yellow-500 text-gray-800 rounded-full hover:bg-yellow-600">استمع لملخص</button>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mt-1 pr-6">فرصة للنمو: ناقش ما تعلمته بصوت عالٍ أو استمع لملخص صوتي.</p>
+                                </div>
+                                
+                                <!-- 4. النمط الحركي (Kinesthetic) -->
+                                <div class="bg-white/50 p-3 rounded-xl border border-white/30">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-extrabold text-base text-gray-800">
+                                            <i class="fas fa-hand-pointer text-green-accent ml-2"></i> حركي: <span class="text-green-accent">10%</span>
+                                        </h4>
+                                        <button class="text-xs py-1 px-3 bg-green-500 text-white rounded-full hover:bg-green-600">ادخل المعمل</button>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mt-1 pr-6">فرصة للنمو: لا تكتفِ بالمشاهدة، ادخل المعمل الافتراضي وجرّب بنفسك.</p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.5. مركز الإنجازات (ترتيب جديد) -->
+                <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                    <h3 class="text-xl font-bold mb-5 text-gray-800">مركز الإنجازات</h3>
+                    <div class="flex items-center mb-5 p-3 bg-green-50 rounded-2xl border-l-4 border-green-accent">
+                        <i class="fas fa-trophy text-3xl text-accent-green ml-4 shimmer-icon"></i>
+                        <div>
+                            <p class="text-sm text-gray-500">أحدث إنجاز</p>
+                            <p class="font-bold text-lg text-gray-800">لقب "الخوارزمي"</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">الإنجاز التالي</p>
+                        <p class="font-bold text-lg text-gray-800 mb-2">بطل الكويزات</p>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5 mb-2">
+                            <div class="bg-blue-primary h-2.5 rounded-full progress-bar-animated" style="width: 75%"></div>
+                        </div>
+                        <p class="text-xs text-gray-500">أكمل 3 من 4 كويزات مطلوبة!</p>
+                    </div>
+                </div>
+
+                <!-- ==== 2.6. مركز التمارين المخصصة (نفس الكود، ترتيب جديد) ==== -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-custom card-hover">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800">مركز التمارين المخصصة</h3>
+                    <p class="text-gray-500 mb-5 text-sm">نقترح عليك هذه التمارين لتطوير أنماطك الأقل استخداماً (السمعي والحركي).</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <!-- تمرين 1 (لتطوير الحركي) -->
+                        <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-100 card-hover">
+                            <div class="h-24 bg-cover bg-center" style="background-image: url('https://image.pollinations.ai/prompt/Chemistry%20lab%20experiment%20with%20beakers%20and%20bubbling%20liquids,%20scientific%20equipment,%20kinesthetic%20learning%20style,%20realistic')"></div>
+                            <div class="p-4">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-600">
+                                    <i class="fas fa-hand-pointer ml-1"></i> تمرين حركي
+                                </span>
+                                <h4 class="font-extrabold text-lg text-gray-800 mt-2 mb-3">معمل الكيمياء: تفاعل الحموض</h4>
+                                <button class="w-full py-2 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600">ابدأ التجربة</button>
+                            </div>
+                        </div>
+
+                        <!-- تمرين 2 (لتطوير السمعي) -->
+                        <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-100 card-hover">
+                            <div class="h-24 bg-cover bg-center" style="background-image: url('https://image.pollinations.ai/prompt/People%20in%20a%20group%20discussion,%20speech%20bubbles,%20earphones,%20auditory%20learning%20style,%20modern%20illustration')"></div>
+                            <div class="p-4">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-600">
+                                    <i class="fas fa-headphones-alt ml-1"></i> تمرين سمعي
+                                </span>
+                                <h4 class="font-extrabold text-lg text-gray-800 mt-2 mb-3">نقاش صوتي: أسباب الثورة الفرنسية</h4>
+                                <button class="w-full py-2 text-sm bg-yellow-500 text-gray-800 rounded-lg hover:bg-yellow-600">انضم للنقاش</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.7. الدروس المقترحة (نفس الكود، ترتيب جديد) -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-3xl shadow-custom card-hover">
+                    <h3 class="text-xl font-bold mb-4 text-gray-800" id="recommendedTitle">مقترح لك (بصري)</h3>
+                    <!-- Lesson Card 1: Visual -->
+                    <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-100 card-hover">
+                        <div class="h-24 bg-cover bg-center" style="background-image: url('https://image.pollinations.ai/prompt/Space%20planets%20orbiting%20a%20sun%20in%20a%203D%20simulation%20with%20glowing%20lines%20connecting%20them,%20visual%20learning%20style,%20digital%20art')"></div>
+                        <div class="p-4">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-primary-blue">
+                                <i class="fas fa-eye ml-1"></i> بصري
+                            </span>
+                            <h4 class="font-extrabold text-lg text-gray-800 mt-2 mb-3">محاكاة ثلاثية الأبعاد: دوران الكواكب</h4>
+                            <button class="w-full py-2 text-sm bg-blue-primary text-white rounded-lg hover:bg-blue-700">ابدأ المشاهدة</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // (نفس كود الجافاسكربت السابق، بدون تغيير)
+            const ctx = document.getElementById('learningStyleChart').getContext('2d');
+            const primaryBlue = getComputedStyle(document.documentElement).getPropertyValue('--color-primary-blue').trim();
+            const accentOrange = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-orange').trim();
+            const accentYellow = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-yellow').trim();
+            const accentGreen = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-green').trim();
+
+            new Chart(ctx, {
+                type: 'doughnut', 
+                data: {
+                    labels: ['بصري (40%)', 'قرائي/كتابي (30%)', 'سمعي (20%)', 'حركي (10%)'],
+                    datasets: [{
+                        data: [40, 30, 20, 10], 
+                        backgroundColor: [ primaryBlue, accentOrange, accentYellow, accentGreen ],
+                        hoverBackgroundColor: [ primaryBlue, accentOrange, accentYellow, accentGreen ],
+                        borderColor: 'white',
+                        borderWidth: 4,
+                        offset: 5
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { bodyFont: { family: 'Tajawal, sans-serif' }, rtl: true } },
+                    cutout: '70%', layout: { padding: 5 }
+                }
+            });
+
+            const toggle = document.getElementById('personalizationToggle');
+            const toggleLabel = document.getElementById('toggleLabel');
+            const toggleDescription = document.getElementById('toggleDescription');
+            const recommendedTitle = document.getElementById('recommendedTitle');
+
+            toggle.addEventListener('change', function() {
+                if (this.checked) {
+                    toggleLabel.textContent = 'الوضع المخصص';
+                    toggleDescription.textContent = '(مفعّل) لترتيب الدروس حسب نمطك. أطفئه لوضع الاستكشاف.';
+                    recommendedTitle.textContent = 'مقترح لك (بصري)';
+                } else {
+                    toggleLabel.textContent = 'وضع الاستكشاف';
+                    toggleDescription.textContent = '(مطفأ) أنت الآن تستكشف كل الأنماط. فعّله للعودة لوضعك المخصص.';
+                    recommendedTitle.textContent = 'استكشف كل الدروس';
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
